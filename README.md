@@ -5,13 +5,21 @@
 ![Swift](https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-Your music gets out of the way when you talk.
+Your music gets out of the way when you talk to Claude.
 
-When any app starts using the microphone (voice dictation, a voice assistant, a
-call), MicDucker fades your music out and pauses it. When you stop talking, it
-presses play again and fades the music back in to the volume you had.
+## Why
 
-It runs in the background with no window and no menu bar icon.
+I code with Claude Code and talk to it by voice a lot, using dictation in the
+Claude desktop app. With music on, that falls apart: the music drowns out my
+voice and the transcription picks it up. Pausing the music by hand before every
+message gets old fast.
+
+MicDucker does it for you. Start dictating and your music fades out and pauses.
+Stop, and it starts playing again and fades back in to the volume you had.
+
+It isn't tied to Claude, though. It reacts to any app that uses the microphone:
+other dictation tools, voice assistants, calls. It runs in the background with no
+window and no menu bar icon.
 
 ## How it works
 
@@ -111,4 +119,4 @@ make uninstall
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). MicDucker is an independent project, not affiliated with Anthropic.

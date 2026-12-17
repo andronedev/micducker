@@ -21,6 +21,59 @@ It isn't tied to Claude, though. It reacts to any app that uses the microphone:
 other dictation tools, voice assistants, calls. It runs in the background with no
 window and no menu bar icon.
 
+## Download
+
+Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
+
+### Download (for AI agents)
+
+Paste this into Claude Code or any other coding agent:
+
+```
+Read https://raw.githubusercontent.com/andronedev/micducker/main/AGENT_INSTALL.md and install MicDucker on my Mac.
+```
+
+The agent checks your macOS version, installs the app, makes it start at login
+and walks you through the one permission you have to grant yourself.
+[AGENT_INSTALL.md](AGENT_INSTALL.md) has everything it needs.
+
+### Download (for humans)
+
+1. Download **MicDucker.zip** from the
+   [latest release](https://github.com/andronedev/micducker/releases/latest).
+2. Unzip it and move `MicDucker.app` to your Applications folder.
+3. Open it. Nothing shows up on screen, which is expected: it runs in the
+   background and adds itself to your Login Items so it starts with your Mac.
+   The app is signed but not notarized yet, so macOS may refuse to open it the
+   first time. If so, go to **System Settings → Privacy & Security**, scroll
+   down and click **Open Anyway**.
+4. Open **System Settings → Privacy & Security → Accessibility** and turn on
+   MicDucker. It needs this to send the Play/Pause key, and picks up the
+   permission within a few seconds. Without it, MicDucker still fades the
+   volume, but the music keeps playing silently instead of pausing.
+
+### Build from source
+
+Needs the Xcode Command Line Tools (`xcode-select --install`).
+
+```sh
+git clone https://github.com/andronedev/micducker.git
+cd micducker
+make install
+```
+
+This builds `MicDucker.app` into `~/Applications` and adds a LaunchAgent, so it
+starts at login and comes back if it crashes. Then grant the Accessibility
+permission as in step 4 above.
+
+Rebuilding with the default ad-hoc signature makes macOS treat the app as new,
+so you have to grant the permission again. If you have a Developer ID, sign with
+it and the permission stays:
+
+```sh
+make install SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
+```
+
 ## How it works
 
 - Every 120 ms it asks Core Audio which processes are recording and which are
@@ -38,35 +91,6 @@ the microphone are ignored, so its own beeps and replies don't count as music.
 
 If MicDucker gets killed in the middle of a fade, it saves the original volume to
 disk and restores it on the next launch. Your Mac never stays muted.
-
-## Requirements
-
-- macOS 14 Sonoma or later
-- Xcode Command Line Tools (`xcode-select --install`)
-
-## Install
-
-```sh
-git clone https://github.com/andronedev/micducker.git
-cd micducker
-make install
-```
-
-This builds `MicDucker.app` into `~/Applications` and adds a LaunchAgent, so it
-starts at login and comes back if it crashes.
-
-Then open **System Settings → Privacy & Security → Accessibility** and turn on
-MicDucker. It needs this to send the Play/Pause key. It notices the permission
-within a few seconds and restarts itself. Without it, MicDucker still fades the
-volume out and back in, but the music keeps playing silently.
-
-Rebuilding with the default ad-hoc signature makes macOS treat the app as new,
-so you have to grant the permission again. If you have a Developer ID, sign with
-it and the permission stays:
-
-```sh
-make install SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
-```
 
 ## Settings
 
@@ -104,9 +128,10 @@ Each line shows which app took the microphone and what got ducked:
 
 ## Uninstall
 
-```sh
-make uninstall
-```
+Downloaded app: quit it with `pkill -x MicDucker`, delete `MicDucker.app`, then
+remove it from Login Items and Accessibility in System Settings.
+
+Built from source: `make uninstall` in the cloned folder.
 
 ## Limitations
 

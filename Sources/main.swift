@@ -3,6 +3,9 @@ import Foundation
 
 let pollInterval: TimeInterval = 0.12
 
+guard AppLifecycle.claimSingleInstance() else { exit(0) }
+AppLifecycle.registerLoginItemIfNeeded()
+
 let ducker = Ducker()
 let hasAccess = MediaKeys.requestAccess()
 Log.write("started (accessibility: \(hasAccess ? "granted" : "missing"))")
@@ -20,8 +23,6 @@ for signalNumber in [SIGTERM, SIGINT, SIGHUP] {
     signalSources.append(source)
 }
 
-// macOS only lets a running process see an Accessibility grant after a restart.
-// Exit when one appears; launchd starts us again.
 var lastAccessCheck = Date()
 
 while true {
@@ -31,7 +32,7 @@ while true {
         lastAccessCheck = Date()
         if AXIsProcessTrusted() {
             Log.write("accessibility granted, restarting")
-            exit(0)
+            AppLifecycle.restart()
         }
     }
     Thread.sleep(forTimeInterval: pollInterval)

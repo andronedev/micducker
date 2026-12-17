@@ -44,9 +44,9 @@ On first launch the app registers itself as a login item, so it starts on its
 own after a reboot. The user will see it under System Settings → General →
 Login Items.
 
-If macOS blocks the app ("cannot be verified" or similar), tell the user to
-open System Settings → Privacy & Security, scroll down, and click
-**Open Anyway** next to MicDucker. Do not try to bypass Gatekeeper yourself.
+The app is signed with a Developer ID and notarized by Apple, so Gatekeeper
+accepts it. If macOS still blocks it, stop and tell the user: do not try to
+bypass Gatekeeper yourself.
 
 ### Option B: build from source
 

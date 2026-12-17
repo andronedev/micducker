@@ -44,9 +44,7 @@ and walks you through the one permission you have to grant yourself.
 2. Unzip it and move `MicDucker.app` to your Applications folder.
 3. Open it. Nothing shows up on screen, which is expected: it runs in the
    background and adds itself to your Login Items so it starts with your Mac.
-   The app is signed but not notarized yet, so macOS may refuse to open it the
-   first time. If so, go to **System Settings → Privacy & Security**, scroll
-   down and click **Open Anyway**.
+   The app is signed and notarized by Apple, so it opens without a warning.
 4. Open **System Settings → Privacy & Security → Accessibility** and turn on
    MicDucker. It needs this to send the Play/Pause key, and picks up the
    permission within a few seconds. Without it, MicDucker still fades the

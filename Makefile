@@ -51,8 +51,8 @@ logs:
 release: clean
 	@mkdir -p $(APP)/Contents/MacOS
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
-	swiftc -O -target arm64-apple-macos14 $(SOURCES) -o $(BUILD_DIR)/arm64
-	swiftc -O -target x86_64-apple-macos14 $(SOURCES) -o $(BUILD_DIR)/x86_64
+	swiftc -O -target arm64-apple-macos14.2 $(SOURCES) -o $(BUILD_DIR)/arm64
+	swiftc -O -target x86_64-apple-macos14.2 $(SOURCES) -o $(BUILD_DIR)/x86_64
 	lipo -create $(BUILD_DIR)/arm64 $(BUILD_DIR)/x86_64 -output $(APP)/Contents/MacOS/$(APP_NAME)
 	codesign --force --sign "$(SIGN_IDENTITY)" $(SIGN_FLAGS) --identifier $(BUNDLE_ID) $(APP)
 	ditto -c -k --keepParent $(APP) $(ZIP)

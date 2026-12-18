@@ -1,7 +1,7 @@
 # MicDucker
 
 [![Build](https://github.com/andronedev/micducker/actions/workflows/build.yml/badge.svg)](https://github.com/andronedev/micducker/actions/workflows/build.yml)
-![macOS 14+](https://img.shields.io/badge/macOS-14%2B-black?logo=apple)
+![macOS 14.2+](https://img.shields.io/badge/macOS-14.2%2B-black?logo=apple)
 ![Swift](https://img.shields.io/badge/Swift-5.9%2B-F05138?logo=swift&logoColor=white)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
@@ -23,7 +23,7 @@ window and no menu bar icon.
 
 ## Download
 
-Requires macOS 14 Sonoma or later, on Apple silicon or Intel.
+Requires macOS 14.2 Sonoma or later, on Apple silicon or Intel.
 
 ### Download (for AI agents)
 
@@ -45,10 +45,13 @@ and walks you through the one permission you have to grant yourself.
 3. Open it. Nothing shows up on screen, which is expected: it runs in the
    background and adds itself to your Login Items so it starts with your Mac.
    The app is signed and notarized by Apple, so it opens without a warning.
-4. Open **System Settings → Privacy & Security → Accessibility** and turn on
-   MicDucker. It needs this to send the Play/Pause key, and picks up the
-   permission within a few seconds. Without it, MicDucker still fades the
-   volume, but the music keeps playing silently instead of pausing.
+4. Grant two permissions when macOS asks, or later in **System Settings →
+   Privacy & Security**:
+   - **Screen & System Audio Recording**, audio only: MicDucker listens for a
+     quarter of a second to check that something is really playing. Nothing is
+     recorded. Without it, MicDucker hears only silence and never acts.
+   - **Accessibility**: to send the Play/Pause key. Without it, MicDucker still
+     fades the volume, but the music keeps playing silently instead of pausing.
 
 ### Build from source
 
@@ -61,8 +64,8 @@ make install
 ```
 
 This builds `MicDucker.app` into `~/Applications` and adds a LaunchAgent, so it
-starts at login and comes back if it crashes. Then grant the Accessibility
-permission as in step 4 above.
+starts at login and comes back if it crashes. Then grant the two permissions
+as in step 4 above.
 
 Rebuilding with the default ad-hoc signature makes macOS treat the app as new,
 so you have to grant the permission again. If you have a Developer ID, sign with
@@ -74,12 +77,14 @@ make install SIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)"
 
 ## How it works
 
-- Every 120 ms it asks Core Audio which processes are recording and which are
-  playing sound. It only reads that state: it never opens the microphone and
-  never touches the audio stream.
-- When a process starts recording and something else is playing, it fades the
-  system output volume to zero, sends the Play/Pause media key, then puts the
-  volume back so other sounds still play.
+- Every 120 ms it asks Core Audio which processes are recording. It never opens
+  the microphone itself.
+- When an app starts recording, MicDucker listens to everything the Mac plays
+  except that app, for a quarter of a second, and reads the peak level. If it
+  is silence, it stops there: pressing Play/Pause on a paused player would start
+  the music instead.
+- If something is playing, it fades the system volume to zero, sends the
+  Play/Pause media key, then puts the volume back so other sounds still play.
 - Once the microphone has been off for a second, it sets the volume to zero,
   sends Play/Pause again and fades back up.
 
@@ -120,9 +125,13 @@ make logs
 Each line shows which app took the microphone and what got ducked:
 
 ```
-2026-12-17T21:34:27Z microphone on (com.anthropic.claudefordesktop), ducking net.imput.helium
-2026-12-17T21:34:30Z microphone off, fading back in
+10:28:21Z microphone on (com.anthropic.claudefordesktop), sound playing (-18 dB) from net.imput.helium, ducking
+10:28:26Z microphone off, fading back in
+10:28:31Z microphone on (com.anthropic.claudefordesktop), silent (-inf dB), nothing to do
 ```
+
+If every line says `silent (-inf dB)` even with music on, the System Audio
+Recording permission is missing.
 
 ## Uninstall
 
@@ -135,6 +144,8 @@ Built from source: `make uninstall` in the cloned folder.
 
 - Play/Pause goes to whatever macOS considers Now Playing. If two players are
   open, it may pick the wrong one.
+- Any sound counts, not only music: a video or a notification playing at the
+  moment you start talking gets ducked too.
 - Some audio interfaces and HDMI outputs have no software volume. On those,
   MicDucker skips the fade and does nothing.
 - If you change the volume while you're talking, it goes back to the old value

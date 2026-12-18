@@ -8,6 +8,7 @@ AppLifecycle.registerLoginItemIfNeeded()
 
 let ducker = Ducker()
 let hasAccess = MediaKeys.requestAccess()
+AudioMeter.requestAccess()
 Log.write("started (accessibility: \(hasAccess ? "granted" : "missing"))")
 
 // Never leave the Mac muted: put the volume back on quit.

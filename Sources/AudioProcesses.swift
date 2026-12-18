@@ -2,6 +2,7 @@ import CoreAudio
 
 /// A process the audio system (HAL) knows about, with what it is doing right now.
 struct AudioProcess {
+    let objectID: AudioObjectID
     let pid: pid_t
     let bundleID: String
     let isRecording: Bool
@@ -30,6 +31,7 @@ enum AudioProcesses {
         }
         return objects.map { object in
             AudioProcess(
+                objectID: object,
                 pid: CoreAudioProperty.value(object, kAudioProcessPropertyPID) ?? 0,
                 bundleID: CoreAudioProperty.string(object, kAudioProcessPropertyBundleID) ?? "",
                 isRecording: (CoreAudioProperty.value(object, kAudioProcessPropertyIsRunningInput) as UInt32? ?? 0) != 0,

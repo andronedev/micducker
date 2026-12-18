@@ -11,6 +11,9 @@ final class Ducker {
         case ducked(volume: Float, paused: Bool)
     }
 
+    /// How long to listen before deciding that something is really playing.
+    private static let listenDuration: TimeInterval = 0.25
+
     private var state = State.idle
     private var microphoneWasOn = false
     private var microphoneOffSince: Date?
@@ -61,21 +64,32 @@ final class Ducker {
     private func duck(speakers: [AudioProcess], processes: [AudioProcess]) {
         let speakerApps = Set(speakers.map(\.appID))
         let ignored = Settings.ignoredPlaybackApps
-        let players = processes.filter {
-            $0.isPlaying && !$0.bundleID.isEmpty
-                && !speakerApps.contains($0.appID) && !ignored.contains($0.bundleID)
+        let names = speakerApps.sorted().joined(separator: ", ")
+
+        // Whether an app has an output stream open says little: browsers open and
+        // close theirs at will, playing or not. So listen to everything except the
+        // app holding the microphone, and never press Play/Pause on silence,
+        // or it would start the music instead of stopping it.
+        let excluded = processes.filter {
+            speakerApps.contains($0.appID) || ignored.contains($0.bundleID) || $0.pid == getpid()
         }
-        let names = speakers.map(\.appID).joined(separator: ", ")
-        guard !players.isEmpty else {
-            Log.write("microphone on (\(names)), nothing playing")
+        guard let peak = AudioMeter.peak(excluding: excluded.map(\.objectID), over: Self.listenDuration) else {
+            Log.write("microphone on (\(names)), could not measure the sound, leaving it alone")
             return
         }
+        let level = AudioMeter.decibels(peak)
+        guard peak > AudioMeter.audibleThreshold else {
+            Log.write("microphone on (\(names)), silent (\(level)), nothing to do")
+            return
+        }
+        let excludedIDs = Set(excluded.map(\.objectID))
+        let playing = processes.filter { $0.isPlaying && !excludedIDs.contains($0.objectID) }
         guard let volume = OutputVolume.get(), volume > 0.01 else {
-            Log.write("microphone on (\(names)), output is silent or has no volume control")
+            Log.write("microphone on (\(names)), output is muted or has no volume control")
             return
         }
 
-        Log.write("microphone on (\(names)), ducking \(players.map(\.appID).joined(separator: ", "))")
+        Log.write("microphone on (\(names)), sound playing (\(level)) from \(Self.list(playing)), ducking")
         savedVolume.store(volume)
         OutputVolume.fade(to: 0, over: Settings.fadeOutDuration)
 
@@ -86,6 +100,11 @@ final class Ducker {
             OutputVolume.set(volume)            // other sounds stay audible while paused
         }
         state = .ducked(volume: volume, paused: pause)
+    }
+
+    private static func list(_ processes: [AudioProcess]) -> String {
+        let apps = Set(processes.map(\.appID)).filter { !$0.isEmpty }
+        return apps.isEmpty ? "an unknown app" : apps.sorted().joined(separator: ", ")
     }
 
     private func resume(volume: Float, paused: Bool) {

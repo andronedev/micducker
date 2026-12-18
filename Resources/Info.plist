@@ -11,9 +11,11 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>1.0.0</string>
+	<string>1.1.0</string>
 	<key>LSMinimumSystemVersion</key>
-	<string>14.0</string>
+	<string>14.2</string>
+	<key>NSAudioCaptureUsageDescription</key>
+	<string>MicDucker listens for a moment to check whether music is really playing before pausing it. Nothing is recorded.</string>
 	<key>LSUIElement</key>
 	<true/>
 </dict>

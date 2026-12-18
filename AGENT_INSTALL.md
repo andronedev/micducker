@@ -18,13 +18,13 @@ Repository: https://github.com/andronedev/micducker
 1. Tell the user in two or three sentences what MicDucker does and what you
    are about to do: download or build an app, put it in `~/Applications`, and
    make it start at login. Ask for their go-ahead before downloading anything.
-2. Check the macOS version. MicDucker needs macOS 14 or later:
+2. Check the macOS version. MicDucker needs macOS 14.2 or later:
 
    ```sh
    sw_vers -productVersion
    ```
 
-   If it is older than 14, stop and tell the user it is not supported.
+   If it is older than 14.2, stop and tell the user it is not supported.
 
 ## Install
 
@@ -72,19 +72,21 @@ survives future rebuilds:
 make install SIGN_IDENTITY="Developer ID Application: Name (TEAMID)"
 ```
 
-## Accessibility permission (the user has to do this)
+## Permissions (the user has to do this)
 
-MicDucker needs Accessibility access to send the Play/Pause key. You cannot
-grant it, and you must not try to: no `tccutil`, no scripted clicks in System
-Settings, no editing the TCC database. Ask the user to:
+MicDucker needs two permissions. You cannot grant them, and you must not try
+to: no `tccutil`, no scripted clicks in System Settings, no editing the TCC
+database. macOS shows a prompt for each on first launch; if the user dismissed
+them, ask them to open System Settings → Privacy & Security and:
 
-1. Open System Settings → Privacy & Security → Accessibility.
-2. Turn on **MicDucker**. If it is not in the list, click +, then pick
-   `~/Applications/MicDucker.app`.
-
-The app notices the permission within about five seconds and restarts by
-itself. Without it, MicDucker still fades the volume, but the music keeps
-playing silently instead of pausing.
+1. Under **Screen & System Audio Recording**, turn on MicDucker in the audio
+   section. It listens for a quarter of a second to check that something is
+   really playing before pausing it; nothing is recorded. Without it, MicDucker
+   hears only silence and never does anything.
+2. Under **Accessibility**, turn on MicDucker (if it is missing, click + and pick
+   `~/Applications/MicDucker.app`). It needs this to send the Play/Pause key.
+   The app notices it within about five seconds and restarts by itself.
+   Without it, the music is only faded to silence instead of paused.
 
 ## Check that it works
 
@@ -102,11 +104,13 @@ playing silently instead of pausing.
    the Claude app. Then read the log again. You should see lines like:
 
    ```
-   microphone on (com.anthropic.claudefordesktop), ducking com.spotify.client
+   microphone on (com.anthropic.claudefordesktop), sound playing (-18 dB) from com.spotify.client, ducking
    microphone off, fading back in
    ```
 
-   `nothing playing` means no music app was producing sound at that moment.
+   `silent (...), nothing to do` means nothing was playing at that moment. If
+   it always says `silent (-inf dB)` even with music on, the System Audio
+   Recording permission is missing.
 
 ## Settings
 
